@@ -1,4 +1,4 @@
-import PyPDF2
+from pypdf import PdfReader
 import os
 import re
 from datetime import datetime
@@ -102,7 +102,7 @@ class PDFReaderSkill(BaseSkill):
 
             # PDF okuma
             with open(file_path, "rb") as f:
-                reader = PyPDF2.PdfReader(f)
+                reader = PdfReader(f)
 
                 # Metadata çıkarımı
                 metadata = {
@@ -293,14 +293,14 @@ class PDFReaderSkill(BaseSkill):
             r'\bK kat\b': 'Kkat',
             r'\bO smanlı\b': 'Osmanlı',
             r'\bİ stanbul\b': 'İstanbul',
-            r'\b(\w)\s+(\w{1,2})\s+(\w)\b': r'\1\2\3',  # "M u stafa" -> "Mustafa"
+            r'\b(\w)[ \t]+(\w{1,2})[ \t]+(\w)\b': r'\1\2\3',  # "M u stafa" -> "Mustafa"
         }
 
         for pattern, replacement in fixes.items():
             text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
 
-        # Çoklu boşlukları temizle
-        text = re.sub(r'\s+', ' ', text)
+        # Çoklu boşlukları temizle. Satır sonları kalır, başlıklar onlarla bulunuyor.
+        text = re.sub(r'[ \t]+', ' ', text)
 
         return text
 

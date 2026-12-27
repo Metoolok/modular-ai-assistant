@@ -36,9 +36,10 @@ class WeatherSkill(BaseSkill):
                 return "⚠️ **Config Error:** Weather API Key is missing in `.env`."
 
             # 4. Async Request
-            url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric&lang=en"
+            url = "https://api.openweathermap.org/data/2.5/weather"
+            params = {"q": city, "appid": api_key, "units": "metric", "lang": "en"}
             async with aiohttp.ClientSession() as session:
-                async with session.get(url, timeout=5) as resp:
+                async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=5)) as resp:
                     if resp.status == 404:
                         return f"❌ City '{city}' not found."
                     data = await resp.json()

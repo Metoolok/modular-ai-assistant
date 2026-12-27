@@ -1,5 +1,4 @@
 streamlit
 aiohttp
-requests
-PyPDF2
+pypdf
 python-dotenv

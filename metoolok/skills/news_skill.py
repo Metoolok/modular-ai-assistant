@@ -21,11 +21,12 @@ class NewsSkill(BaseSkill):
         topic_parts = [p for p in parts if p.lower() not in self.keywords]
         topic = topic_parts[0] if topic_parts else "technology"
 
-        url = f"https://newsapi.org/v2/everything?q={topic}&apiKey={api_key}&language=en&sortBy=publishedAt"
+        url = "https://newsapi.org/v2/everything"
+        params = {"q": topic, "apiKey": api_key, "language": "en", "sortBy": "publishedAt"}
 
         try:
             async with aiohttp.ClientSession() as session:
-                async with session.get(url, timeout=5) as resp:
+                async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=5)) as resp:
                     if resp.status != 200:
                         return "⚠️ Failed to fetch news. Check API limits."
                     data = await resp.json()
